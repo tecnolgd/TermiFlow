@@ -1,6 +1,7 @@
 //theme_manager.cpp: Handles theme application logic only
 // File I/O for theme persistence is handled by ConfigService
 #include "../../include/theme_manager.hpp"
+#include <unordered_map>
 #include <stdexcept>
 
 #ifndef _WIN32
@@ -41,6 +42,11 @@ static void applyAnsiTheme(const std::string& colorCode) {
     std::cout << "\033[H";
     std::cout.flush();
 }
+
+std::unordered_map<std::string, ThemeConfig> themes = {
+    {"Dark", {"\033
+
+
 #else
 static void applyAnsiTheme(const std::string& colorCode) {
     (void)colorCode;
