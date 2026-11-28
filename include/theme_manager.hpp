@@ -19,6 +19,10 @@ struct ThemeConfig {
 
 bool changeTheme(std::string theme);
 void changeTheme();
-void saveThemeToConfig(const std::string & theme);
+void saveThemeToConfig(const std::string& theme);
+auto findThemeByName(const std::string& theme);
+void listThemes();
+bool setThemeActive(const std::string& theme, bool active);
+std::string toLower(std::string lString);
 
 #endif
