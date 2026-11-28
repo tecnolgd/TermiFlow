@@ -141,15 +141,18 @@ bool changeTheme(std::string theme) {
         else {
             std::cerr << "Error: Invalid theme!\n";
             return false;
+            
         }
         */
 
         auto it = findThemeByName(theme);
-        if(it != themes.end()){
+        if(it != themes.end() && it->second.isActive){ //works when the theme exists and is currently active
+        
             applyAnsiTheme(it->second.themeCode);
         }
         else {
             std::cerr << "Error: Invalid theme!\n";
+            return false;
         }
     #endif
     return true;
