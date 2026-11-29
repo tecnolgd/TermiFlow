@@ -74,9 +74,9 @@ static bool applyAnsiTheme(const std::string& colorCode) {
 static bool applyAnsiTheme(const std::string& colorCode) {
     HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD mode = 0;
-    if (output == INVALID_HANDLE_VALUE || !GetConsoleMode(output, &mode) ||
-        !SetConsoleMode(output, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING)) {
-        return false;
+    
+    if (output != INVALID_HANDLE_VALUE && GetConsoleMode(output, &mode)) {
+        SetConsoleMode(output, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
     }
 
     std::cout << colorCode << "\033[2J\033[H";
