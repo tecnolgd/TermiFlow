@@ -104,10 +104,7 @@ void ApplicationService::handleThemeChange() {
   if (option == "activate" || option == "deactivate") {
     std::string theme = uiService.getThemeInput();
     bool active = option == "activate";
-    if (setThemeActive(theme, active)) {
-      uiService.displaySuccess("Theme " + theme +
-                               (active ? " activated." : " deactivated."));
-    }
+    setThemeActive(theme, active);
     return;
   }
 
@@ -147,7 +144,7 @@ bool ApplicationService::setThemeActive(const std::string &theme, bool active) {
     uiService.displayError("Unknown theme: " + theme);
     return false;
   }
-
+  uiService.displaySuccess("Theme " + theme + (active ? " activated." : " deactivated."));
   return true;
 }
 std::string ApplicationService::getCurrentTheme() {
