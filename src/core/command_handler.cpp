@@ -138,10 +138,14 @@ void cmdHandler(ApplicationService& appService) {
             std::cout << "    > shortcut add <app> <new_shortcut>    : Create a new shortcut called \"new_shortcut\" for the existing app \"app\"\n";
             std::cout << "    > shortcut remove <shortcut>           : Remove the shortcut\n";
             std::cout << "    > shortcut list                        : List all the existing shortcut-app mappings\n\n";
-            std::cout << "tasks                           : View running tasks\n";
-            std::cout << "theme <name>                    : Change to an active theme\n";
+            std::cout << "tasks                           : View running tasks\n\n";
+            std::cout << "theme <theme name>                    : Change to an active theme\n";
             std::cout << "    > theme light                          : Switch to the light theme\n";
-            std::cout << "    > theme dark                           : Switch to the dark theme\n\n";
+            std::cout << "    > theme dark                           : Switch to the dark theme\n";
+            std::cout << "theme <action> <theme name>     : Activate or Deactivate a theme\n";
+            std::cout << "    > theme activate light                 : Activate the light theme\n";
+            std::cout << "    > theme deactivate light               : Deactivate the light theme\n";
+            std::cout << "theme list                      : List all the existing themes(active/deactive)\n\n";
             std::cout << "config                          : Config settings\n\n";
             std::cout << "history <clear/list/goto>       : Check History\n";
             std::cout << "    > history clear                        : Clear existing command_handler history\n";
