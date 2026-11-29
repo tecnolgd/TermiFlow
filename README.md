@@ -123,7 +123,7 @@ After building, run the application:
 | **Command Handler** | Central command parser and dispatcher | ✓ Implemented |
 | **Application Launcher** | Launch system applications directly | ✓ Implemented |
 | **Custom Shortcuts** | Define your own app launch shortcuts | ✓ Implemented (Currently for Windows apps) |
-| **Theme Manager** | Light/Dark terminal themes | ✓ Implemented |
+| **Theme Manager** | Light/Dark themes and optional built-in presets | ✓ Implemented |
 | **Command History** | Display previous commands | ✓ Implemented |
 | **System Stats** | Display CPU, Memory, Uptime info | ✓ Implemented (Windows & linux) |
 | **Configuration** | Auto-launch previously used theme as default theme | ✓ Implemented |
@@ -152,8 +152,8 @@ After building, run the application:
 
 
 - **Terminal theme management**
-	- Provides *light* and *dark* theme for terminals
-	- Switch themes with a single command
+	- Provides *light* and *dark* themes plus optional built-in presets
+	- Enable, disable, list, and switch themes from the theme menu
 
 - **Command history** 
 	- Stores every command typed in command-line mode.

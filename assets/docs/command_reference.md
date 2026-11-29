@@ -30,11 +30,15 @@ history goto [index]                # Display the command at the given history i
 ```
 
 #### 4. Theme Management
-Switch between light and dark themes:
+List built-in themes, enable optional presets, and switch between enabled themes:
 ```bash
-theme dark                     # Switch to dark theme
-theme light                    # Switch to light theme
+theme dark                     # Switch to the dark theme
+theme light                    # Switch to the light theme
 ```
+
+From the application's theme menu, use `list`, `activate`, `deactivate`, or
+`change`. Built-in presets include Monochrome, Nord, Gruvbox, Dracula, Teal,
+and Crimson; optional presets are disabled by default.
 
 #### 5. System Stats
 View system information:

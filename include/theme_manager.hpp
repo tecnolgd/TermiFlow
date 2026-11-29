@@ -8,8 +8,14 @@
 #include <sstream>
 #include <fstream>
 
-bool changeTheme(std::string theme);
-void changeTheme();
-void saveThemeToConfig(const std::string & theme);
+struct ThemeConfig {
+	std::string themeCode;
+	bool isActive;
+};
+
+bool changeTheme(const std::string& theme);
+void listThemes();
+bool setThemeActive(const std::string& theme, bool active);
+std::string toLower(std::string lString);
 
 #endif
