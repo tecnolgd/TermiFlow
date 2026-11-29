@@ -35,7 +35,8 @@ public:
     // Utility
     bool shouldApplyAutoTheme();
     std::string getCurrentTheme();
-
+    void listTheme();
+    bool setThemeActive(const std::string& theme);
     bool applyAndSaveTheme(const std::string& theme);
 };
 
