@@ -53,7 +53,7 @@ void cmdHandler(ApplicationService& appService) {
                     std::cout << "Theme saved successfully!" << std::endl;
                 }
             } else {
-                std::cout << "Usage: theme <light/dark>" << std::endl;
+                std::cout << "Usage: theme <active theme name>" << std::endl;
             }
         }
         else if (command == "shortcut") {
@@ -121,9 +121,9 @@ void cmdHandler(ApplicationService& appService) {
             std::cout << "    > shortcut remove <shortcut>           : Remove the shortcut\n";
             std::cout << "    > shortcut list                        : List all the existing shortcut-app mappings\n\n";
             std::cout << "tasks                           : View running tasks\n";
-            std::cout << "theme <light/dark>              : Change interface theme\n";
-            std::cout << "    > theme light                          : Shift interface to light mode\n";
-            std::cout << "    > theme dark                           : Shift interface to dark mode\n\n";
+            std::cout << "theme <name>                    : Change to an active theme\n";
+            std::cout << "    > theme light                          : Switch to the light theme\n";
+            std::cout << "    > theme dark                           : Switch to the dark theme\n\n";
             std::cout << "config                          : Config settings\n\n";
             std::cout << "history <clear/list/goto>       : Check History\n";
             std::cout << "    > history clear                        : Clear existing command_handler history\n";
