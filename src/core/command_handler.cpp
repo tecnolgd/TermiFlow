@@ -48,12 +48,30 @@ void cmdHandler(ApplicationService& appService) {
             }
         }
         else if (command == "theme") {
-            if (tokens.size() >= 2) {
-                if (appService.applyAndSaveTheme(tokens[1])) {
-                    std::cout << "Theme saved successfully!" << std::endl;
+            if (tokens.size() == 2) {
+                if(tokens[1] == "list"){
+                    appService.listTheme();
                 }
-            } else {
-                std::cout << "Usage: theme <active theme name>" << std::endl;
+                else if (appService.applyAndSaveTheme(tokens[1])) {
+                        std::cout << "Theme saved successfully!" << std::endl;
+                    }
+                else {
+                    std::cout << "Usage: theme <list / active theme name>" << std::endl;
+                }
+            }    
+            if (tokens.size() >= 3){
+                bool active = true;
+
+                if(tokens[1] == "activate"){
+                    active = active && true;
+                }else if(tokens[1] == "deactivate"){
+                    active = active && false;
+                }
+                else {
+                    std::cout << "Usage: theme <activate/deactivate> <theme name>" << std::endl;
+                    return;
+                }
+                appService.setThemeActive(tokens[2], active);
             }
         }
         else if (command == "shortcut") {
