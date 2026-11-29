@@ -30,15 +30,19 @@ history goto [index]                # Display the command at the given history i
 ```
 
 #### 4. Theme Management
-List built-in themes, enable optional presets, and switch between enabled themes:
+Theme names are case-insensitive. Dark and Light are enabled by default; optional
+presets are disabled until activated for the current session.
 ```bash
-theme dark                     # Switch to the dark theme
-theme light                    # Switch to the light theme
+theme dark                         # Apply and save the dark theme
+theme list                         # List themes and active status
+theme activate nord                # Enable Nord for this session
+theme deactivate nord              # Disable Nord for this session
 ```
 
-From the application's theme menu, use `list`, `activate`, `deactivate`, or
-`change`. Built-in presets include Monochrome, Nord, Gruvbox, Dracula, Teal,
-and Crimson; optional presets are disabled by default.
+Applying an active theme saves it as the startup preference. Activation changes
+are session-only. Built-in presets include Monochrome, Nord, Gruvbox, Dracula,
+Teal, and Crimson. The application menu also offers `list`, `activate`,
+`deactivate`, and `change` actions.
 
 #### 5. System Stats
 View system information:

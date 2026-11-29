@@ -36,7 +36,7 @@ flowchart TD
     subgraph services["Core services"]
         ui["UIService<br/>menus, prompts, messages"]
         cfg["ConfigService<br/>get/set config values"]
-        theme["Theme manager<br/>changeTheme()"]
+        theme["Theme manager<br/>changeTheme(), listThemes(), setThemeActive()"]
     end
 
     subgraph features["Feature modules"]
@@ -71,7 +71,7 @@ flowchart TD
 
 - `ApplicationService` owns a `ConfigService` and a `UIService`. The feature modules are free functions or classes it calls directly.
 - `shortcuts` and `history` load their file when the object is created, so each menu option and the command handler work on a fresh copy read from disk.
-- The command handler changes the theme through `ApplicationService::applyAndSaveTheme()`, so the new theme is saved to the config file the same way as menu option 4.
+- The command handler changes the theme through `ApplicationService::applyAndSaveTheme()`, which saves the preference only after the theme is applied successfully.
 
 ## Code Entry Points
 
@@ -212,7 +212,7 @@ TermiFlow follows a **three-layer service-oriented architecture**:
     ```
 
 - **Config Keys:**
-    - `user_interface.theme` - Current theme (light/dark)
+    - `user_interface.theme` - Saved theme preference (Dark, Light, or an enabled preset)
     - `user_interface.show_banner` - Show banner on startup
     - `behavior.auto_apply_theme` - Auto-apply theme on startup
 
@@ -234,19 +234,15 @@ TermiFlow follows a **three-layer service-oriented architecture**:
 - **Purpose:** Apply and manage terminal color themes
 
 - **Key Functions:**
-    - `changeTheme(std::string theme)` - Apply named theme to terminal
-    - `changeTheme()` - Interactive theme selection (deprecated, use UIService)
+    - `changeTheme(theme)` - Apply a named, active theme to the terminal
+    - `listThemes()` - List built-in themes and whether each is active
+    - `setThemeActive(theme, active)` - Enable or disable a theme in memory
 
-- **Supported Themes:** Light, Dark (platform-dependent ANSI codes)
+- **Built-in Themes:** Dark and Light (active by default); Monochrome, Nord, Gruvbox, Dracula, Teal, and Crimson (inactive by default). Names are matched case-insensitively.
 
-- **Implementation:** Uses ANSI escape sequences for terminal color control
+- **Implementation:** Uses ANSI escape sequences to set terminal colors and clear the screen. On Linux, it fills the detected terminal dimensions; on Windows, it enables virtual-terminal processing and clears the screen.
 
-> [!NOTE]      
-> In the new SOC architecture:     
-> - Theme application logic is isolated in this module
-> - Theme persistence is handled by `ConfigService`
-> - Theme UI interaction is delegated to `UIService`
-> - ApplicationService coordinates between these services
+`ThemeManager` is a module of free functions and an in-memory theme registry, not a separately constructed service. `ApplicationService` coordinates it with `UIService` and `ConfigService`: successful theme changes update and save `user_interface.theme`; activation changes are not persisted. At startup, the saved theme is activated, then applied only when `behavior.auto_apply_theme` is true.
 
 #### B. Launcher (launch.hpp/cpp)
 
@@ -372,12 +368,12 @@ TermiFlow follows a **three-layer service-oriented architecture**:
         launch c               // Launch Chrome via 'c' shortcut
         ```
 
-    2. **theme** - Change terminal theme
+    2. **theme** - List, activate, deactivate, or apply a theme
         ```bash
-        theme <light|dark>     // Apply theme
-        
-        Example:
-        theme dark             // Apply dark theme
+        theme <theme name>               // Apply an active theme and save it
+        theme list                       // List themes and their active state
+        theme activate <theme name>      // Enable a theme for this session
+        theme deactivate <theme name>    // Disable a theme for this session
         ```
 
     3. **shortcut** - Manage command shortcuts
@@ -422,7 +418,7 @@ TermiFlow follows a **three-layer service-oriented architecture**:
         ↓
     Call appropriate feature function
         ├─ Launch module: launchApp(tokens[1])
-        ├─ Theme module: changeTheme(tokens[1])
+        ├─ Theme command: ApplicationService applies/saves, lists, or toggles a theme
         ├─ Shortcuts module: s.add/remove/list()
         ├─ History module: h.add/list/goto()
         └─ Stats module: statsInteractive()
@@ -452,8 +448,9 @@ What happens from startup to exit, following `main()`, `ApplicationService::init
 ```mermaid
 flowchart TD
     start(["main()"]) --> init["app.initialize()"]
-    init --> auto{"behavior.auto_apply_theme<br/>is true?<br/>(true if not set)"}
-    auto -->|yes| apply["changeTheme() with<br/>user_interface.theme<br/>(dark if not set)"]
+    init --> configured["Read user_interface.theme<br/>(dark if not set) and activate it"]
+    configured --> auto{"behavior.auto_apply_theme<br/>is true?<br/>(true if not set)"}
+    auto -->|yes| apply["Apply the configured theme"]
     auto -->|no| menu
     apply --> menu
 
@@ -461,7 +458,7 @@ flowchart TD
 
     choice -->|"1"| o1["launchApp()<br/>ask for an app or shortcut, then launch it"]
     choice -->|"2"| o2["shortcutInteractive()"]
-    choice -->|"4"| o4["handleThemeChange()<br/>ask for a theme, apply it, save it to config"]
+    choice -->|"4"| o4["handleThemeChange()<br/>prompt for list, activate, deactivate, or change"]
     choice -->|"6"| o6["historyInteractive()"]
     choice -->|"7"| o7["SystemStats<br/>CPU, memory, uptime"]
     choice -->|"9"| o9["cmdHandler()<br/>see Command Handler Routing"]
@@ -494,7 +491,7 @@ flowchart TD
     empty -->|yes| cmd{"first word"}
 
     cmd -->|"launch"| launch["launch app or shortcut<br/>a known shortcut is replaced by its app,<br/>then launchApp(app)"]
-    cmd -->|"theme"| theme["theme light or dark<br/>appService.applyAndSaveTheme()"]
+    cmd -->|"theme"| theme["theme list | theme &lt;name&gt;<br/>theme activate/deactivate &lt;name&gt;"]
     cmd -->|"shortcut"| sc["shortcut add app key<br/>shortcut remove key<br/>shortcut list"]
     cmd -->|"history"| hist["history list<br/>history clear<br/>history goto index"]
     cmd -->|"stats"| stats["statsInteractive()"]
@@ -520,13 +517,12 @@ main() starts
     ↓
 Create ApplicationService instance
     ├─ Initializes ConfigService (loads config/termiflow.conf)
-    ├─ Initializes UIService
-    └─ Initializes ThemeManager
+    └─ Initializes UIService
     ↓
 app.initialize()
-    ├─ Load config via ConfigService
-    ├─ Check auto_apply_theme setting
-    └─ Apply theme if enabled
+    ├─ Read configured theme (dark by default) and activate it
+    ├─ Check auto_apply_theme (true by default)
+    └─ Apply configured theme if enabled
     ↓
 app.run() - Enter main loop
 ```
@@ -551,20 +547,22 @@ Return to menu loop
 
 ### Theme Change Flow
 
-```txt
-User selects "4. Change theme"
-    ↓
-ApplicationService.handleThemeChange()  [Business Logic]
-    ├─ UIService.getThemeInput()  [UI Layer]
-    │   └─ Display theme options and collect input
-    ├─ ThemeManager.changeTheme(theme)  [Feature Layer]
-    │   └─ Apply ANSI codes to terminal
-    ├─ ConfigService.setValue("user_interface.theme", theme)  [Data Layer]
-    ├─ ConfigService.saveConfig()  [Data Layer]
-    │   └─ Write to config/termiflow.conf
-    └─ UIService.displaySuccess()  [UI Layer]
-    ↓
-Return to main menu
+```mermaid
+flowchart TD
+    input["Menu: choose change and enter a name<br/>or command: theme &lt;name&gt;"] --> apply["ApplicationService.applyAndSaveTheme(name)"]
+    apply --> valid{"Theme exists and is active?"}
+    valid -->|no| fail["Return failure; do not save preference"]
+    valid -->|yes| ansi["Theme module applies ANSI colors"]
+    ansi --> saved["ConfigService saves user_interface.theme"]
+
+    action["Menu action or command:<br/>list / activate / deactivate"] --> operation{"Action?"}
+    operation -->|list| list["ApplicationService.listTheme()"]
+    operation -->|activate| enable["ApplicationService.setThemeActive(theme, true)"]
+    operation -->|deactivate| disable["ApplicationService.setThemeActive(theme, false)"]
+    enable --> activated["Enable in the in-memory registry"]
+    disable --> active{"Is this the configured theme?"}
+    active -->|yes| reject["Show error; keep it active"]
+    active -->|no| deactivate["Mark inactive in memory"]
 ```
 
 ### Feature Feature Module Execution Pattern
@@ -621,7 +619,7 @@ Match command and validate arguments
     ↓
 Branch to feature handler:
     ├─ "launch": Call launchApp(tokens[1])
-    ├─ "theme": Call changeTheme(tokens[1])
+    ├─ "theme": Route through ApplicationService to apply/save, list, or activate/deactivate themes
     ├─ "shortcut": Call shortcuts.add/remove/list()
     ├─ "history": Call history.add/list/clear/goto()
     ├─ "stats": Call statsInteractive()
@@ -691,10 +689,10 @@ TermiFlow stores data in plain text files for easy inspection and portability.
 
 - **Supported Keys:**
     - [user_interface]
-    - theme: light or dark (default: dark)
+    - theme: built-in theme name (default: dark)
     - show_banner: true or false (default: true)
     - [behavior]
-    - auto_apply_theme: true or false (default: false)
+    - auto_apply_theme: true or false (default: true)
 
 - **Data Validation:**
     - Invalid lines are skipped silently during parsing
