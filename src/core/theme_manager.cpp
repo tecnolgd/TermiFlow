@@ -2,11 +2,16 @@
 // File I/O for theme persistence is handled by ConfigService
 #include "../../include/theme_manager.hpp"
 #include <unordered_map>
+#ifndef _WIN32
 #include <sys/ioctl.h>
 #include <unistd.h>
+#else
+#include <windows.h>
+#endif
 #include <algorithm>
 #include <string>
 #include <cctype>
+#include <iostream>
 
 std::string toLower(std::string lString){
     std::transform(lString.begin(), lString.end(), lString.begin(),
@@ -42,7 +47,7 @@ static bool getTerminalSize(int& rows, int& cols) {
 
 
 //handles apply theme operation for linux
-static void applyAnsiTheme(const std::string& colorCode) {
+static bool applyAnsiTheme(const std::string& colorCode) {
     std::cout << colorCode; 
 
     int rows = 0;
@@ -50,7 +55,7 @@ static void applyAnsiTheme(const std::string& colorCode) {
     if (!getTerminalSize(rows, cols)) {
         std::cout << "\033[2J\033[H";
         std::cout.flush();
-        return;
+        return static_cast<bool>(std::cout);
     }
 
     std::cout << "\033[H";
@@ -63,14 +68,24 @@ static void applyAnsiTheme(const std::string& colorCode) {
     }
     std::cout << "\033[H";
     std::cout.flush();
+    return static_cast<bool>(std::cout);
 }
 #else
-static void applyAnsiTheme(const std::string& colorCode) {
-    (void)colorCode;
+static bool applyAnsiTheme(const std::string& colorCode) {
+    HANDLE output = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode = 0;
+    if (output == INVALID_HANDLE_VALUE || !GetConsoleMode(output, &mode) ||
+        !SetConsoleMode(output, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING)) {
+        return false;
+    }
+
+    std::cout << colorCode << "\033[2J\033[H";
+    std::cout.flush();
+    return static_cast<bool>(std::cout);
 }
 #endif
 
-auto findThemeByName(const std::string& theme){
+static auto findThemeByName(const std::string& theme){
    std::string target = toLower(theme);
     
     for(auto it = themes.begin(); it != themes.end(); it++){
@@ -88,15 +103,7 @@ bool setThemeActive(const std::string &theme, bool active){
         return false;
     }
     
-    //No baseline implemented as of now, i.e., the dark and light themes can also be deactivated as of now
-
-    if(active){
-        std::cout<<"Theme "<<theme<<" is already activated!"<<std::endl;
-
-    }
-    else {
-        it->second.isActive = true; //set the isActive value to true
-    }
+    it->second.isActive = active;
     return true;
 }
     
@@ -114,47 +121,18 @@ void listThemes(){
     }
 }
     
-bool changeTheme(std::string theme) {
-    // Apply theme to terminal (business logic only)
-    // Returns false for an unsupported theme so callers can skip saving it
-    #ifdef _WIN32
-        if (theme == "light") {
-            system("cls");
-            system("color 70"); // white background with black text
-        }
-        else if (theme == "dark") {
-            system("cls");
-            system("color 07"); // black background with white text / default theme
-        }
-        else {
-            std::cerr << "Error: Invalid theme!\n";
-            return false;
-        }
-    #else
-        /*
-        if (theme == "light") {
-            applyAnsiTheme("\033[47;30m"); // white background with black text
-        }
-        else if (theme == "dark") {
-            applyAnsiTheme("\033[40;37m"); // black background with white text / default theme
-        }
-        else {
-            std::cerr << "Error: Invalid theme!\n";
-            return false;
-            
-        }
-        */
+bool changeTheme(const std::string& theme) {
+    auto it = findThemeByName(theme);
+    if (it == themes.end() || !it->second.isActive) {
+        std::cerr << "Error: Unknown or inactive theme!\n";
+        return false;
+    }
 
-        auto it = findThemeByName(theme);
-        if(it != themes.end() && it->second.isActive){ //works when the theme exists and is currently active
-        
-            applyAnsiTheme(it->second.themeCode);
-        }
-        else {
-            std::cerr << "Error: Invalid theme!\n";
-            return false;
-        }
-    #endif
+    if (!applyAnsiTheme(it->second.themeCode)) {
+        std::cerr << "Error: Could not apply theme in this terminal!\n";
+        return false;
+    }
+
     return true;
 }
 

@@ -13,9 +13,10 @@ ApplicationService::ApplicationService()
     : configService("config/termiflow.conf") {}
 
 void ApplicationService::initialize() {
-  // Load configuration and apply auto-theme if enabled
+  std::string theme = getCurrentTheme();
+  ::setThemeActive(theme, true);
+
   if (shouldApplyAutoTheme()) {
-    std::string theme = getCurrentTheme();
     changeTheme(theme);
   }
 }
@@ -90,28 +91,32 @@ bool ApplicationService::changeTheme(const std::string &theme) {
 }
 
 void ApplicationService::handleThemeChange() {
-    std::string option = uiService.getUserInput("Enter your choice: Activate/deactivate\t list\t change\n");
-    if(option == "change"){
+  std::string option = uiService.getUserInput(
+      "Theme action (activate/deactivate/list/change): ");
+  if (option == "change") {
+    std::string theme = uiService.getThemeInput();
+    if (applyAndSaveTheme(theme)) {
+      uiService.displaySuccess("Theme changed successfully!");
+    }
+    return;
+  }
 
-      std::string theme = uiService.getThemeInput();
+  if (option == "activate" || option == "deactivate") {
+    std::string theme = uiService.getThemeInput();
+    bool active = option == "activate";
+    if (setThemeActive(theme, active)) {
+      uiService.displaySuccess("Theme " + theme +
+                               (active ? " activated." : " deactivated."));
+    }
+    return;
+  }
 
-      if (!applyAndSaveTheme(theme)) {
-        return;
-      }
-      uiService.displaySuccess("Theme Changed Successfully!");
-    }
-    else if (option == "activate" || option == "deactivate"){
-      std::string theme = uiService.getThemeInput();
-      bool status = setThemeActive(theme);
-      if(status){
-        uiService.displaySuccess("Theme activated Successfully!");
-      }  
-      return;
-    }
-    else if (option == "list"){
-      listTheme();
-      return;
-    }
+  if (option == "list") {
+    listTheme();
+    return;
+  }
+
+  uiService.displayError("Unknown theme action: " + option);
 }
 
 bool ApplicationService::shouldApplyAutoTheme() {
@@ -128,7 +133,23 @@ bool ApplicationService::applyAndSaveTheme(const std::string &theme) {
 
   return true;
 }
+void ApplicationService::listTheme() {
+  listThemes();
+}
 
+bool ApplicationService::setThemeActive(const std::string &theme, bool active) {
+  if (!active && toLower(theme) == toLower(getCurrentTheme())) {
+    uiService.displayError("The currently selected theme cannot be deactivated.");
+    return false;
+  }
+
+  if (!::setThemeActive(theme, active)) {
+    uiService.displayError("Unknown theme: " + theme);
+    return false;
+  }
+
+  return true;
+}
 std::string ApplicationService::getCurrentTheme() {
   return configService.getValue("user_interface.theme", "dark");
 }

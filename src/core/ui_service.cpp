@@ -49,7 +49,7 @@ char UIService::getMenuChoice() {
 
 std::string UIService::getThemeInput() {
     std::string theme;
-    std::cout << "Enter theme (dark / light): ";
+    std::cout << "Enter theme name: ";
     std::cin >> theme;
     return theme;
 }
