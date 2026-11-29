@@ -13,7 +13,7 @@
 
 - **What these mean**
 
-    - `user_interface.theme`: Preferred theme. Typical values: `dark`, `light`, or a theme name supported by the app.
+    - `user_interface.theme`: Preferred built-in theme. It must be enabled; the saved preference is enabled automatically on startup.
     - `user_interface.show_banner`: `true` to display the startup banner, `false` to hide it.
     - `behavior.auto_apply_theme`: If `true`, the app applies `user_interface.theme` automatically at startup.
 
@@ -34,3 +34,4 @@
     - The file is plain text. Edit with any text editor and restart TermiFlow to apply changes.
     - Use `true` / `false` (lowercase) for boolean values.
     - Add new sections if the application supports them; consult source code that reads the config (`ConfigService`) for supported keys.
+    - Theme activation is session-local. Dark and Light are enabled by default; enabling an optional built-in preset makes it selectable until the application exits.
