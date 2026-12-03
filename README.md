@@ -27,6 +27,10 @@
 </div>
 
 
+> [!NOTE]   
+> Check out the [next stage CLI discussion(#109)](https://github.com/tecnolgd/TermiFlow/discussions/109) for details on TermiFlow's upcoming direction and to share feedback.
+
+
 ## Sample Menu
 
 ```txt
